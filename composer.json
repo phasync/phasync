@@ -22,6 +22,9 @@
         "friendsofphp/php-cs-fixer": "^3.58",
         "php-http/psr7-integration-tests": "^1.5"
     },
+    "suggest": {
+        "ext-phasync": "The event-loop extension (pie install phasync/ext-phasync): non-blocking file, process and stream functions, preemption"
+    },
     "provide": {
         "psr/http-factory-implementation": "1.1"
     },

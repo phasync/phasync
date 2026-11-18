@@ -1237,7 +1237,7 @@ final class EventLoop implements \Countable
     public function runService(\Closure $closure, array $args): \Fiber
     {
         // Started by the loop, in its turn, not by the calling code: a coroutine belongs to the
-        // request (ext-phasync's sapi()) of the code that starts it, and a service serves the process
+        // request (ext-swerve's Swerve\ext\sapi()) of the code that starts it, and a service serves the process
         $start = static fn () => $closure(...$args);
         $scope = \Scope::getRootScope();
         $fiber = new \Fiber($this->scopePolyfill ? static fn () => $scope->run($start) : $scope->bind($start));
