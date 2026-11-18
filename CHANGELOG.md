@@ -2,6 +2,14 @@
 
 Releases before 2.0.0 are listed on the GitHub releases page.
 
+## Unreleased
+
+Requires ext-phasync 2.1.0 (`MIN_EXT_VERSION`), which is the event-loop core only. `sapi()`,
+`run_next()`, `dup2()`, `include_global()` and the memo, stat cache and gc-grace features moved to
+the new ext-swerve (`Swerve\ext\*`, used by phasync/swerve); the `run`/`begin`/`finish` keywords
+and the `phasync.keywords` ini setting are gone. `vendor/bin/phasync` no longer turns keywords on.
+`composer.json` suggests ext-phasync. `tests/ServiceStartTest.php` moved to phasync/swerve.
+
 ## 2.0.11 (2026-11-16)
 
 Bundles ext-phasync 2.0.9 (with ext-scope 0.6.1), and requires it: `MIN_EXT_VERSION` is 2.0.9.

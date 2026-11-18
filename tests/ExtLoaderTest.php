@@ -245,14 +245,14 @@ test('_resolve_so prefers PHASYNC_EXT_SO, then ext/phasync-<abi>.so, else null',
 });
 
 test('_version_problem() accepts an extension of the same major.minor version, from the minimum on', function () {
-    foreach (['2.0.9', '2.0.10-dev', '2.0.17'] as $v) {
+    foreach (['2.1.0', '2.1.1-dev', '2.1.17'] as $v) {
         expect(\phasync\ext\_version_problem($v))->toBeNull();
     }
 });
 
-test('_version_problem() refuses 2.0.8 and the 2.0.9 pre-releases: they keep a request\'s ini changes', function () {
-    foreach (['2.0.8', '2.0.9-dev', '2.0.9-RC1'] as $v) {
-        expect(\phasync\ext\_version_problem($v))->toContain($v)->toContain('from 2.0.9 on');
+test('_version_problem() refuses 2.0.x and the 2.1.0 pre-releases: the split extension starts at 2.1.0', function () {
+    foreach (['2.0.11', '2.1.0-dev', '2.1.0-RC1'] as $v) {
+        expect(\phasync\ext\_version_problem($v))->toContain($v)->toContain('from 2.1.0 on');
     }
 });
 
@@ -260,9 +260,9 @@ test('_version_problem() names both versions and the fix when the extension is t
     expect(\phasync\ext\_version_problem('0.5.0-beta7'))
         ->toContain('0.5.0-beta7')->toContain('pie install phasync/ext-phasync');
     expect(\phasync\ext\_version_problem('2.0.6'))
-        ->toContain('2.0.6')->toContain('from 2.0.9 on');
-    expect(\phasync\ext\_version_problem('2.1.0'))
-        ->toContain('2.1.0')->toContain('composer update phasync/phasync');
+        ->toContain('2.0.6')->toContain('from 2.1.0 on');
+    expect(\phasync\ext\_version_problem('2.2.0'))
+        ->toContain('2.2.0')->toContain('composer update phasync/phasync');
     expect(\phasync\ext\_version_problem('3.0.0'))
         ->toContain('3.0.0')->toContain('composer update phasync/phasync');
 });
