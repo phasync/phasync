@@ -10,6 +10,9 @@ the new ext-swerve (`Swerve\ext\*`, used by phasync/swerve); the `run`/`begin`/`
 and the `phasync.keywords` ini setting are gone. `vendor/bin/phasync` no longer turns keywords on.
 `composer.json` suggests ext-phasync. `tests/ServiceStartTest.php` moved to phasync/swerve.
 
+- PHP 8.6: `Synchronized::run()` with an object token no longer calls `spl_object_hash()`, which PHP 8.6 deprecates. CI covers 8.6.
+- Release tags carry ext-phasync's binaries for PHP 8.3 to 8.6, NTS and ZTS (48). ext-phasync crashed at startup on every ZTS PHP until 2.1.0, which Docker's official images are from PHP 8.6 (`php:8.6-cli`).
+
 ## 2.0.11 (2026-11-16)
 
 Bundles ext-phasync 2.0.9 (with ext-scope 0.6.1), and requires it: `MIN_EXT_VERSION` is 2.0.9.

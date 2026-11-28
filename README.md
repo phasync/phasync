@@ -171,7 +171,7 @@ and child processes, `sleep()`, DNS lookups, files and filesystem calls, Postgre
 and more. Clients with their own network code, such as phpredis, still block.
 
 There is nothing extra to install: release packages of `phasync/phasync` carry prebuilt binaries
-under `ext/` (PHP 8.3 to 8.5; Linux x86-64 and ARM64 with glibc or musl, macOS). Load one:
+under `ext/` (PHP 8.3 to 8.6, NTS and ZTS; Linux x86-64 and ARM64 with glibc or musl, macOS). Load one:
 
 - From the command line: `vendor/bin/phasync script.php` instead of `php script.php`. It takes the
   same arguments as `php`, and PHP processes the script starts load the extension too.
