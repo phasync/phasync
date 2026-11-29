@@ -2,7 +2,7 @@
 
 Releases before 2.0.0 are listed on the GitHub releases page.
 
-## Unreleased
+## 2.1.0 (2026-11-29)
 
 Requires ext-phasync 2.1.0 (`MIN_EXT_VERSION`), which is the event-loop core only. `sapi()`,
 `run_next()`, `dup2()`, `include_global()` and the memo, stat cache and gc-grace features moved to
@@ -11,7 +11,7 @@ and the `phasync.keywords` ini setting are gone. `vendor/bin/phasync` no longer 
 `composer.json` suggests ext-phasync. `tests/ServiceStartTest.php` moved to phasync/swerve.
 
 - PHP 8.6: `Synchronized::run()` with an object token no longer calls `spl_object_hash()`, which PHP 8.6 deprecates. CI covers 8.6.
-- Release tags carry ext-phasync's binaries for PHP 8.3 to 8.6, NTS and ZTS (48). ext-phasync crashed at startup on every ZTS PHP until 2.1.0, which Docker's official images are from PHP 8.6 (`php:8.6-cli`).
+- Release tags carry ext-phasync's binaries for PHP 8.3 to 8.6, NTS and ZTS (48). ext-phasync crashed at startup on every ZTS PHP before 2.1.0; from PHP 8.6, Docker's official `php:8.6-cli` image is ZTS.
 
 ## 2.0.11 (2026-11-16)
 
