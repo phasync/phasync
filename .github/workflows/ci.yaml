@@ -67,6 +67,8 @@ jobs:
         run: composer install --no-progress --prefer-dist --optimize-autoloader
 
       - name: 🔍 Check php-cs-fixer
+        # style is the same on every PHP; php-cs-fixer refuses PHP versions it does not know yet
+        if: matrix.php != '8.6'
         run: composer php-cs-fixer-dry-run
 
       - name: ✅ Tests
