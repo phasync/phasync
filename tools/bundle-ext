@@ -29,7 +29,7 @@ trap 'git worktree remove --force "$tmp/tree" 2>/dev/null || true; rm -rf "$tmp"
 gh release download "$ext" -R "$repo" -D "$tmp/assets" || fail "cannot download release $ext of $repo"
 ( cd "$tmp/assets" && sha256sum --quiet -c SHA256SUMS ) || fail "checksums do not match"
 n=$(ls "$tmp/assets"/*.so | wc -l)
-[ "$n" -eq 18 ] || fail "expected 18 binaries, got $n"
+[ "$n" -eq 48 ] || fail "expected 48 binaries (PHP 8.3-8.6, NTS and ZTS, six platforms), got $n"
 for f in "$tmp/assets"/*.so; do
     grep -aqF "$ext" "$f" || fail "$(basename "$f") does not carry version $ext"
 done

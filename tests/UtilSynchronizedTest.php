@@ -91,3 +91,32 @@ test('Synchronized different tokens are independent', function () {
         expect($log[1])->toBe('b1');
     });
 });
+
+test('an object token never shares a lock with a string token, whatever the string', function () {
+    $log = phasync::run(function () {
+        $log   = [];
+        $token = new stdClass();
+        $id    = (string) spl_object_id($token);
+
+        // holds the object's lock while the string tokens that look most like it are taken
+        $a = phasync::go(function () use ($token, &$log) {
+            Synchronized::run($token, function () use (&$log) {
+                $log[] = 'object';
+                phasync::sleep(0.02);
+                $log[] = 'object done';
+            });
+        });
+        foreach ([$id, "object:$id", "\0object:$id" . 'x'] as $i => $string) {
+            phasync::go(function () use ($string, $i, &$log) {
+                Synchronized::run($string, function () use ($i, &$log) {
+                    $log[] = "string $i";
+                });
+            });
+        }
+        phasync::await($a);
+
+        return $log;
+    });
+
+    expect($log)->toBe(['object', 'string 0', 'string 1', 'string 2', 'object done']);
+});
