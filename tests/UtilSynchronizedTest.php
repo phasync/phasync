@@ -96,7 +96,7 @@ test('an object token never shares a lock with a string token, whatever the stri
     $log = phasync::run(function () {
         $log   = [];
         $token = new stdClass();
-        $id    = (string) spl_object_id($token);
+        $id    = (string) \spl_object_id($token);
 
         // holds the object's lock while the string tokens that look most like it are taken
         $a = phasync::go(function () use ($token, &$log) {
