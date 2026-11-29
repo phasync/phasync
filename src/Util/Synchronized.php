@@ -52,7 +52,9 @@ final class Synchronized
     public static function run(object|string $token, \Closure $closure): mixed
     {
         if (\is_object($token)) {
-            $token = \spl_object_hash($token);
+            // the object lives as long as this call, so its id is its own meanwhile (spl_object_hash()
+            // is deprecated as of PHP 8.6); the NUL keeps it apart from any string token
+            $token = "\0object:" . \spl_object_id($token);
         }
 
         // The holder is a coroutine, not a context: the coroutines of one context are many
