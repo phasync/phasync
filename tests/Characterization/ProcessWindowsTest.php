@@ -197,7 +197,7 @@ test('PRC-3: getExitCode() is false while the process runs, and the exit code af
         expect($process->isRunning())->toBeTrue();
         expect($process->getExitCode())->toBeFalse();
 
-        phasync::sleep(0.5);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->getExitCode())->toBe(3);
     });
@@ -228,7 +228,7 @@ test('PRC-4: closing the STDIN stream makes the child exit with code 0', functio
         [$cmd, $args]  = pwt_cat();
         $process       = Process::run($cmd, $args);
         \fclose($process->getStream(ProcessInterface::STDIN));
-        phasync::sleep(0.3);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->getExitCode())->toBe(0);
     });
@@ -267,7 +267,7 @@ test('PRC-5: sendSignal() forcibly ends the process regardless of the signal val
     phasync::run(function () {
         $process = Process::run(\PHP_BINARY, ['-r', 'sleep(5);']);
         expect($process->sendSignal(15))->toBeTrue(); // "SIGTERM" -- still a hard kill here
-        phasync::sleep(0.3);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->sendSignal(15))->toBeFalse();
     });
@@ -292,7 +292,7 @@ test('PRC-5: sigstop() cannot pause a process on Windows -- it ends it instead, 
 test('PRC-6: on Windows output not read before the process exited is lost, and read() returns the end of the stream [SURPRISE]', function () {
     phasync::run(function () {
         $process = Process::run(\PHP_BINARY, ['-r', 'fwrite(STDOUT, "lost output\n"); fflush(STDOUT);']);
-        phasync::sleep(0.3);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->read())->toBe('');
     });

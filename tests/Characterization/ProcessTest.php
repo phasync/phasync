@@ -158,7 +158,7 @@ test('PRC-3: getExitCode() is false while the process runs, and the exit code af
         expect($process->getExitCode())->toBeFalse();
         expect($process->isStopped())->toBeFalse();
 
-        phasync::sleep(0.5);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->getExitCode())->toBe(3);
         expect($process->isStopped())->toBeFalse();
@@ -188,7 +188,7 @@ test('PRC-4: closing the STDIN stream makes cat exit with code 0', function () {
     phasync::run(function () {
         $process = Process::run('cat');
         \fclose($process->getStream(ProcessInterface::STDIN));
-        phasync::sleep(0.3);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->getExitCode())->toBe(0);
     });
@@ -231,7 +231,7 @@ test('PRC-5: sendSignal() delivers a signal to a running process and reports whe
     phasync::run(function () {
         $process = Process::run('sleep', ['5']);
         expect($process->sendSignal(15))->toBeTrue();
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->getExitCode())->toBe(-1);
         expect($process->sendSignal(15))->toBeFalse();
@@ -260,7 +260,7 @@ test('PRC-6: output written before the process exited stays readable after the e
     // isRunning() and getExitCode() poll the process; seeing it exit closes nothing
     phasync::run(function () {
         $process = Process::run('echo', ['kept output']);
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->read())->toBe("kept output\n");
         expect($process->read())->toBe('');
