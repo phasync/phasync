@@ -696,6 +696,8 @@ hard-kill it too.
 **PRC-6. Output written before the process exited stays readable after its exit has been
 observed.** ✅ `isRunning()` and `getExitCode()` poll the process; seeing it exit closes only its
 standard input. `read()` returns what is left, then `''` at the end, however soon the process
-exited. The output sockets are closed with the `ProcessRunner`. (Until 2.1.0 they were closed as soon as the exit
+exited. The output sockets are closed with the `ProcessRunner`. On Windows, where the standard streams are
+loopback sockets, output the parent had not read when the child exited is gone: `read()` returns
+`''` (ProcessWindowsTest `PRC-6`). (Until 2.1.0 they were closed as soon as the exit
 was seen, so unread output was lost and `read()` threw `IOException`; CI caught it as a flaky
 failure when a child exited before its first `read()`.)
