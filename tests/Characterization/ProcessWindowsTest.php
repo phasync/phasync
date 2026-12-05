@@ -297,4 +297,3 @@ test('PRC-6: on Windows output not read before the process exited is lost, and r
         expect($process->read())->toBe('');
     });
 })->group('surprise');
-});
