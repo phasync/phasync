@@ -53,7 +53,7 @@ test('ProcessRunner stores the original command array', function () {
 test('ProcessRunner::sendSignal returns false when process is not running', function () {
     phasync::run(function () {
         $process = Process::run('true');
-        phasync::sleep(0.3);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->sendSignal(15))->toBeFalse();
     });
@@ -89,7 +89,7 @@ test('ProcessRunner::read throws on closed stream', function () {
 test('ProcessRunner::write returns false when process is not running', function () {
     phasync::run(function () {
         $process = Process::run('true');
-        phasync::sleep(0.3);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
         expect($process->write('data'))->toBeFalse();
     });
@@ -99,7 +99,7 @@ test('ProcessRunner::sigterm sends signal 15', function () {
     phasync::run(function () {
         $process = Process::run('sh', ['-c', 'sleep 100']);
         expect($process->sigterm())->toBeTrue();
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
     });
 });
@@ -108,7 +108,7 @@ test('ProcessRunner::sigkill sends signal 9', function () {
     phasync::run(function () {
         $process = Process::run('sh', ['-c', 'sleep 100']);
         expect($process->sigkill())->toBeTrue();
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
     });
 });
@@ -117,7 +117,7 @@ test('ProcessRunner::sigint sends signal 2', function () {
     phasync::run(function () {
         $process = Process::run('sh', ['-c', 'sleep 100']);
         expect($process->sigint())->toBeTrue();
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
     });
 });
@@ -126,7 +126,7 @@ test('ProcessRunner::sighup sends signal 1', function () {
     phasync::run(function () {
         $process = Process::run('sh', ['-c', 'sleep 100']);
         expect($process->sighup())->toBeTrue();
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
     });
 });
@@ -208,7 +208,7 @@ test('ProcessRunner::getExitCode returns the actual exit code', function () {
 test('ProcessRunner::poll updates status and closes pipes when process exits', function () {
     phasync::run(function () {
         $process = Process::run('true');
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
 
         // Second call to poll should use cached status
@@ -246,7 +246,7 @@ if (\PHP_OS_FAMILY === 'Windows') {
 test('ProcessRunner closes pipes after process terminates', function () {
     phasync::run(function () {
         $process = Process::run('true');
-        phasync::sleep(0.2);
+        wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
 
         // After process terminates, pipes should be closed

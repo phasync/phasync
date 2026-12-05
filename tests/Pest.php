@@ -69,3 +69,15 @@ uses()->beforeEach(function () {
 \defined('URI_FACTORY') || \define('URI_FACTORY', phasync\Psr\PsrFactory::class);
 \defined('STREAM_FACTORY') || \define('STREAM_FACTORY', phasync\Psr\PsrFactory::class);
 \defined('UPLOADED_FILE_FACTORY') || \define('UPLOADED_FILE_FACTORY', phasync\Psr\PsrFactory::class);
+
+/**
+ * Wait until $process has exited, polling, for at most $timeout seconds. Tests check the exit
+ * after this rather than after a fixed sleep, which a loaded CI runner can outlast.
+ */
+function wait_for_exit(phasync\Util\ProcessInterface $process, float $timeout = 10.0): void
+{
+    $deadline = \microtime(true) + $timeout;
+    while ($process->isRunning() && \microtime(true) < $deadline) {
+        phasync::sleep(0.02);
+    }
+}

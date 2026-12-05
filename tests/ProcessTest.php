@@ -36,7 +36,7 @@ test('stop process with SIGTERM', function () {
     $process       = Process::run($cmd, $args);
     expect($process->isRunning())->toBeTrue();
     $process->sendSignal(15); // SIGTERM
-    phasync::sleep(0.2); // Allow some time for the process to terminate
+    wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
     expect($process->isRunning())->toBeFalse();
 });
 
@@ -45,7 +45,7 @@ test('force stop process with SIGKILL', function () {
     $process       = Process::run($cmd, $args);
     expect($process->isRunning())->toBeTrue();
     $process->sendSignal(9); // SIGKILL
-    phasync::sleep(0.2); // Allow some time for the process to terminate
+    wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
     expect($process->isRunning())->toBeFalse();
 });
 
@@ -54,7 +54,7 @@ test('send SIGINT to process', function () {
     $process       = Process::run($cmd, $args);
     expect($process->isRunning())->toBeTrue();
     $process->sendSignal(2); // SIGINT
-    phasync::sleep(0.2); // Allow some time for the process to handle the signal
+    wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
     expect($process->isRunning())->toBeFalse();
 });
 
@@ -91,7 +91,7 @@ test('read and write to process', function () {
 test('check exit code after process completes', function () {
     [$cmd, $args]  = pt_php('usleep(200000); exit(0);');
     $process       = Process::run($cmd, $args);
-    \usleep(700000); // Wait for the process to complete
+    wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
     expect($process->isRunning())->toBeFalse();
     expect($process->getExitCode())->toBe(0);
 });
