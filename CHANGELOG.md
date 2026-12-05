@@ -8,6 +8,7 @@ Releases before 2.0.0 are listed on the GitHub releases page.
 - On Windows, a process started with an environment of its own (`Process::run(..., $env)`) that had no `SYSTEMROOT` exited at once without output (PHP does): the parent's `SYSTEMROOT` is now added, as Go's os/exec does. CI's Windows job runs every process test again; it had stopped at an earlier warning and hidden this.
 - `phasync\ext\ensure_loaded()` works without pcntl and FFI (the official Docker images have neither): it runs the script again as a child PHP with the extension, on the same stdin, stdout and stderr, and exits with its exit status, as `vendor/bin/phasync` already did. It threw "cannot re-exec ... neither pcntl_exec() nor FFI execv() is available".
 - README: `pie install phasync/ext-phasync` needs `unzip` (or ext-zip) to open the 2.1.0 binaries; without it PIE 1.6 builds from source. A dead link to swerve's benchmark records is gone.
+- README: Install comes first, with one table for how the extension gets loaded. ProcessInterface's docs say the output stays readable after the exit. Tests: SCO-7 and the process tests no longer depend on timing.
 
 ## 2.1.0 (2026-11-29)
 
