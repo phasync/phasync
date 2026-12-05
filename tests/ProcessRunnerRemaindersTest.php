@@ -113,7 +113,7 @@ test('stop escalates to SIGKILL when the process does not end within a second of
     });
 })->skip(\PHP_VERSION_ID < 80300, 'proc_open() starts the child the other way before PHP 8.3');
 
-test('the pipes of a process are closed once it is found to have ended', function () {
+test('once a process is found to have ended its input closes, and its output stays to be read', function () {
     phasync::run(function () {
         $process = Process::run('true');
         $stdout  = $process->getStream(1);
@@ -121,9 +121,10 @@ test('the pipes of a process are closed once it is found to have ended', functio
             phasync::sleep(0.01);
         }
         expect($process->isRunning())->toBeFalse();
-        expect(\is_resource($stdout))->toBeFalse();
         expect(\is_resource($process->getStream(0)))->toBeFalse();
-        expect(\is_resource($process->getStream(2)))->toBeFalse();
+        expect(\is_resource($stdout))->toBeTrue();
+        expect(\is_resource($process->getStream(2)))->toBeTrue();
+        expect($process->read())->toBe('');
     });
 });
 

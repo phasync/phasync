@@ -11,7 +11,6 @@
  * maintainer" (see tests/Characterization/README.md).
  */
 
-use phasync\IOException;
 use phasync\Util\Process;
 use phasync\Util\ProcessInterface;
 use phasync\Util\ProcessRunner;
@@ -257,14 +256,14 @@ test('PRC-5: sigstop() pauses the process and sigcont() resumes it, with the pla
 
 /* ------------------------------------------------------------------ PRC-6 */
 
-test('PRC-6: once the exit has been observed the pipes are closed, so unread output is lost and read() throws IOException', function () {
-    // isRunning() and getExitCode() poll the process and close the pipes as soon as it has
-    // terminated, even when output was never read.
+test('PRC-6: output written before the process exited stays readable after the exit was observed', function () {
+    // isRunning() and getExitCode() poll the process; seeing it exit closes nothing
     phasync::run(function () {
-        $process = Process::run('echo', ['lost output']);
+        $process = Process::run('echo', ['kept output']);
         phasync::sleep(0.2);
         expect($process->isRunning())->toBeFalse();
-        expect(fn () => $process->read())->toThrow(IOException::class, 'Not a valid stream resource');
-        expect(\is_resource($process->getStream(ProcessInterface::STDOUT)))->toBeFalse();
+        expect($process->read())->toBe("kept output\n");
+        expect($process->read())->toBe('');
+        expect(\is_resource($process->getStream(ProcessInterface::STDOUT)))->toBeTrue();
     });
-})->group('surprise');
+});

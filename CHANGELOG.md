@@ -4,6 +4,7 @@ Releases before 2.0.0 are listed on the GitHub releases page.
 
 ## Unreleased
 
+- `Process`: output a process wrote before it exited is no longer lost once `isRunning()` or `getExitCode()` has seen it exit: only its standard input closes then; the output pipes stay open until the `ProcessRunner` goes, so `read()` returns it, then `''` (SEMANTICS PRC-6, was a known defect). A child that exited before the first `read()` made that `read()` throw `IOException`, a flaky CI failure.
 - On Windows, a process started with an environment of its own (`Process::run(..., $env)`) that had no `SYSTEMROOT` exited at once without output (PHP does): the parent's `SYSTEMROOT` is now added, as Go's os/exec does. CI's Windows job runs every process test again; it had stopped at an earlier warning and hidden this.
 
 ## 2.1.0 (2026-11-29)

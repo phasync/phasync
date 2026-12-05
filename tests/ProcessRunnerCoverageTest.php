@@ -6,6 +6,7 @@
  */
 
 use phasync\Util\Process;
+use phasync\Util\ProcessInterface;
 use phasync\Util\ProcessRunner;
 
 test('ProcessRunner throws for empty command array', function () {
@@ -283,5 +284,19 @@ test('ProcessRunner reports a signal to a process that has already ended as not 
         }
         expect($process->isRunning())->toBeFalse();
         expect($process->sigterm())->toBeFalse();
+    });
+});
+
+// A process that exited before its output was read lost it: the status check that saw it exit
+// closed its pipes, and read() threw "Not a valid stream resource" (seen in CI as a flaky failure)
+test('ProcessRunner::read returns the output of a process that has exited', function () {
+    phasync::run(function () {
+        $process = Process::run('sh', ['-c', 'echo hello; echo oops >&2']);
+        while ($process->isRunning()) {
+            phasync::sleep(0.01);
+        }
+        expect($process->read())->toBe("hello\n")
+            ->and($process->read(ProcessInterface::STDERR))->toBe("oops\n")
+            ->and($process->getExitCode())->toBe(0);
     });
 });
