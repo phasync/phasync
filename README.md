@@ -15,6 +15,7 @@ server that holds tens of thousands of connections.
 
 ```php
 // In any controller, under PHP-FPM or anywhere else: three HTTP calls at once, not one after another
+// (fetch() is an ordinary function, defined under Getting started)
 [$user, $orders, $recommendations] = phasync::run(fn () => array_map(phasync::await(...), [
     phasync::go(fn () => fetch("https://api.example.com/users/$id")),
     phasync::go(fn () => fetch("https://api.example.com/users/$id/orders")),
@@ -22,8 +23,30 @@ server that holds tens of thousands of connections.
 ]));
 ```
 
-The request takes as long as the slowest of the three calls, not their sum. `fetch()` is an
-ordinary function (below); nothing else in the application changes.
+The request takes as long as the slowest of the three calls, not their sum. Nothing else in the
+application changes.
+
+## Install
+
+```bash
+composer require phasync/phasync
+```
+
+PHP 8.3 to 8.6. That is all the library needs: it runs without the phasync extension and behaves
+the same. (PHP 8.2 works too, without the extension: there are no extension binaries for 8.2.)
+
+The phasync extension is optional. With it loaded, code you did not write (PDO, mysqli, curl,
+`file_get_contents()`, `sleep()`, DNS lookups) waits cooperatively inside coroutines, and waiting
+uses epoll. How it gets loaded depends on where the code runs:
+
+| Where the code runs | How the extension gets loaded |
+|---|---|
+| A CLI script in your project | `vendor/bin/phasync script.php` instead of `php script.php`: it loads the binary that ships in phasync's package (PHP processes the script starts load it too). Or call `phasync\ext\ensure_loaded();` first thing in the script. |
+| PHP-FPM, Apache mod_php, or every CLI run | Install it into PHP: `pie install phasync/ext-phasync` ([PIE](https://github.com/php/pie)). It downloads a prebuilt binary and enables it in `php.ini`. PIE may first say build tools are missing: they are only needed when no prebuilt binary fits your PHP. |
+| [Swerve](https://github.com/phasync/swerve) | Nothing to do: Swerve installs the extension into the project on first start and runs on `vendor/bin/php`. |
+
+To see whether it is loaded: `php --ri phasync` (or `vendor/bin/phasync --ri phasync`) prints its
+version; in code, `extension_loaded('phasync')`.
 
 ## Why phasync
 
@@ -82,14 +105,12 @@ app served on Node. [Method and raw results](https://github.com/phasync/swerve/t
 
 ## Getting started
 
-```bash
-composer require phasync/phasync
-```
-
-phasync needs PHP 8.2 or later and nothing else. It runs under PHP-FPM, Apache's mod_php, the
-CLI, and long-running servers.
+phasync runs under PHP-FPM, Apache's mod_php, the CLI, and long-running servers.
 
 ```php
+<?php
+require __DIR__ . '/vendor/autoload.php';
+
 use phasync\Services\CurlAwaiter;
 
 function fetch(string $url): string
@@ -170,19 +191,16 @@ included. That covers sockets and TLS, MySQL through mysqli or PDO, curl and Guz
 and child processes, `sleep()`, DNS lookups, files and filesystem calls, PostgreSQL and SQLite,
 and more. Clients with their own network code, such as phpredis, still block.
 
-There is nothing extra to install: release packages of `phasync/phasync` carry prebuilt binaries
-under `ext/` (PHP 8.3 to 8.6, NTS and ZTS; Linux x86-64 and ARM64 with glibc or musl, macOS). Load one:
-
-- From the command line: `vendor/bin/phasync script.php` instead of `php script.php`. It takes the
-  same arguments as `php`, and PHP processes the script starts load the extension too.
-- In a CLI script, as the first line: `phasync\ext\ensure_loaded();` restarts the process once with
-  the extension.
-- For every SAPI, PHP-FPM included: `pie install phasync/ext-phasync` builds it and enables it in
-  `php.ini`. phasync then uses that one, and `vendor/bin/phasync` and `ensure_loaded()` leave it be.
+Release packages of `phasync/phasync` carry prebuilt binaries under `ext/` (PHP 8.3 to 8.6, NTS
+and ZTS; Linux x86-64 and ARM64 with glibc or musl, macOS). [Install](#install) has the ways to
+load it. `vendor/bin/phasync` takes the same arguments as `php`; `phasync\ext\ensure_loaded()`
+restarts a CLI script once with the extension. When the extension is already loaded (installed
+with PIE), phasync uses that one and both leave it be.
 
 The extension is [open source](https://github.com/phasync/ext-phasync) under the MIT licence, and
-versioned with phasync: phasync 2.0.7 needs extension 2.0.7 or a later 2.0.x, and throws a
-`RuntimeException` that says what to update when another version is loaded. It bundles
+versioned with phasync: the extension's major.minor version must be phasync's (phasync 2.1.x needs
+extension 2.1.x), and phasync throws a `RuntimeException` that says what to update when another
+version is loaded. It bundles
 [ext-scope](https://github.com/fiber-interop/ext-scope) for the `Scope` class, and uses an ext-scope
 or a PHP that already has `Scope` instead.
 
