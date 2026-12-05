@@ -2,6 +2,10 @@
 
 Releases before 2.0.0 are listed on the GitHub releases page.
 
+## Unreleased
+
+- On Windows, a process started with an environment of its own (`Process::run(..., $env)`) that had no `SYSTEMROOT` exited at once without output (PHP does): the parent's `SYSTEMROOT` is now added, as Go's os/exec does. CI's Windows job runs every process test again; it had stopped at an earlier warning and hidden this.
+
 ## 2.1.0 (2026-11-29)
 
 Requires ext-phasync 2.1.0 (`MIN_EXT_VERSION`), which is the event-loop core only. `sapi()`,

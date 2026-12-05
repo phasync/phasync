@@ -67,7 +67,7 @@ final class ProcessRunner implements ProcessInterface
      *
      * @param string[]                  $command the executable and its arguments, one element each
      * @param string|null               $cwd     the working directory of the child; null: the current one
-     * @param array<string,string>|null $env     the environment of the child, replacing the current one; null: inherit it
+     * @param array<string,string>|null $env     the environment of the child, replacing the current one; null: inherit it. On Windows the parent's SYSTEMROOT is added when it lacks one
      *
      * @throws \RuntimeException if the command is not found or not executable, or cannot be started
      * @throws \LogicException   on Windows before PHP 8.3
@@ -85,6 +85,13 @@ final class ProcessRunner implements ProcessInterface
 
         $resolvedCommand    = $command;
         $resolvedCommand[0] = self::resolveCommand($command[0], $cwd, $env);
+
+        // A Windows process started without SYSTEMROOT in its environment fails to start, or
+        // fails later (PHP exits at once, without output): keep the parent's, as Go's os/exec does
+        if (\PHP_OS_FAMILY === 'Windows' && null !== $env && false !== ($systemRoot = \getenv('SYSTEMROOT'))
+            && [] === \array_filter(\array_keys($env), static fn ($name) => 0 === \strcasecmp((string) $name, 'SYSTEMROOT'))) {
+            $env['SYSTEMROOT'] = $systemRoot;
+        }
 
         \set_error_handler(static function (int $code, string $message): never {
             throw new \RuntimeException("Process could not be started: Errno: {$code}; {$message}");
