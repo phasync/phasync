@@ -170,7 +170,7 @@ jobs:
         run: composer install --no-progress --prefer-dist --optimize-autoloader
 
       - name: ✅ Process tests
-        run: vendor/bin/pest tests/ProcessTest.php tests/Characterization/ProcessTest.php tests/Characterization/ProcessWindowsTest.php --stop-on-defect
+        run: vendor/bin/pest tests/ProcessTest.php tests/Characterization/ProcessTest.php tests/Characterization/ProcessWindowsTest.php
 
   psr-http-message:
     runs-on: ubuntu-latest

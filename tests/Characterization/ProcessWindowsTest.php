@@ -90,12 +90,18 @@ test('PRC-1: an existing file whose extension is not in PATHEXT throws RuntimeEx
 });
 
 test('PRC-1: a .bat script runs, through the cmd.exe that Windows starts for batch files [SURPRISE]', function () {
-    $path = \tempnam(\sys_get_temp_dir(), 'prc-bat') . '.bat';
+    $base = \tempnam(\sys_get_temp_dir(), 'prc-bat');
+    $path = $base . '.bat';
     \file_put_contents($path, "@echo off\r\necho hi\r\n");
     try {
-        expect(\trim(Process::run($path)->read()))->toBe('hi');
+        $process = Process::run($path);
+        expect(\trim($process->read()))->toBe('hi');
+        while ($process->isRunning()) {   // cmd.exe holds the file open until it exits
+            \usleep(10_000);
+        }
     } finally {
         \unlink($path);
+        \unlink($base);
     }
 })->group('surprise');
 
@@ -168,6 +174,19 @@ test('PRC-2: cwd and env are applied to the child', function () {
         [$value, $reportedCwd] = \explode('|', $process->read(), 2);
         expect($value)->toBe('bar');
         expect(\rtrim(\strtolower($reportedCwd), '\\/'))->toBe(\rtrim(\strtolower($cwd), '\\/'));
+    });
+});
+
+// A replaced environment without SYSTEMROOT made PHP exit at once, without output: the test
+// above failed, but CI stopped at an earlier warning and never ran it
+test('PRC-2: a replaced environment keeps SYSTEMROOT, so the child starts', function () {
+    phasync::run(function () {
+        $process = Process::run(\PHP_BINARY, ['-r', 'fwrite(STDOUT, (string) getenv("SYSTEMROOT")); fflush(STDOUT);'], null, ['PATH' => \getenv('PATH')]);
+        $out     = '';
+        while (!\feof($process->getStream(ProcessInterface::STDOUT))) {
+            $out .= $process->read();
+        }
+        expect(\strtolower($out))->toBe(\strtolower((string) \getenv('SYSTEMROOT')));
     });
 });
 

@@ -34,7 +34,7 @@ final class Process
      * @param string                    $command   the executable
      * @param array                     $arguments the arguments, one element each
      * @param string|null               $cwd       the working directory of the child; null: the current one
-     * @param array<string,string>|null $env       the environment of the child, replacing the current one; null: inherit it
+     * @param array<string,string>|null $env       the environment of the child, replacing the current one; null: inherit it. On Windows the parent's SYSTEMROOT is added when it lacks one
      *
      * @throws \RuntimeException if the command is not found or not executable, or cannot be started
      *
