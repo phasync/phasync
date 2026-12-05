@@ -451,17 +451,21 @@ test('SCO-7: go() inherits Scope::getCurrent(), run() leaves it as it is, servic
 });
 
 test('SCO-7: Frame::cancel() reaches the deepest coroutines first, and spares the other frames until they are cancelled', function () {
-    $log  = [];
-    $wait = static function (string $name) use (&$log) {
+    // No timing: it waits until all five wait, and until the cancelled frame has ended (a fixed
+    // 10 ms was not always enough under coverage on CI, and 'other frame still waits' came first)
+    $log     = [];
+    $waiting = 0;
+    $wait    = static function (string $name) use (&$log, &$waiting) {
+        ++$waiting;
         try {
             phasync::sleep(5);
         } catch (phasync\CancelledException) {
             $log[] = "$name cancelled";
         }
     };
-    phasync::run(function () use ($wait, &$log) {
-        $frame = null;
-        phasync::go(function () use ($wait, &$frame) {
+    phasync::run(function () use ($wait, &$log, &$waiting) {
+        $frame  = null;
+        $framed = phasync::go(function () use ($wait, &$frame) {
             phasync::run(function () use ($wait, &$frame) {
                 $frame = phasync::frame();
                 phasync::go(function () use ($wait) {
@@ -473,9 +477,15 @@ test('SCO-7: Frame::cancel() reaches the deepest coroutines first, and spares th
             });
         });
         $other = phasync::go(fn () => phasync::run(fn () => $wait('other frame')));
-        phasync::sleep(0.01);
+        while ($waiting < 5) {
+            phasync::sleep();
+        }
         $frame->cancel();
-        phasync::sleep(0.01);
+        try {
+            phasync::await($framed);
+        } catch (phasync\CancelledException) {
+            // the cancelled frame's run() may say so; what matters is that it has ended
+        }
         $log[] = 'other frame still waits: ' . ($other->isTerminated() ? 'no' : 'yes');
         phasync::cancel($other);
     });
