@@ -5,7 +5,7 @@ namespace phasync\Util;
 /**
  * A child process started with `Process::run()`, with its standard streams usable from coroutines.
  *
- * `read()` and `write()` wait for their stream without blocking the other coroutines. When the process has ended and `isRunning()` or another status call has noticed it, its streams are closed, so read the output before asking.
+ * `read()` and `write()` wait for their stream without blocking the other coroutines. When `isRunning()` or another status call notices that the process has ended, its standard input closes; what it wrote to its output stays readable with `read()`, then `''` (on Windows, output not read before it exited is lost: SEMANTICS PRC-6).
  *
  * ```php
  * phasync::run(function () {
