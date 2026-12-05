@@ -132,7 +132,7 @@ test('an explicit path wins over PHASYNC_EXT_SO: only the explicit one is looked
         // which neither primitive can do here
         [, $output] = $runChild(
             $ensure(\var_export($present, true)),
-            ['-d', 'disable_functions=pcntl_exec'],
+            ['-d', 'disable_functions=pcntl_exec,proc_open'],
             ['PHASYNC_EXT_SO' => '/nonexistent/env.so']
         );
     } finally {
@@ -143,12 +143,12 @@ test('an explicit path wins over PHASYNC_EXT_SO: only the explicit one is looked
     expect($output)->toContain($present);
 })->skip(\PHP_VERSION_ID < 80300, 'ensure_loaded() stops at its PHP 8.3 check on older PHP');
 
-test('without pcntl_exec() and FFI the loader says how to start PHP with the extension, and has marked the environment for the loop guard', function () use ($runChild) {
+test('without pcntl_exec(), FFI and proc_open() the loader says how to start PHP with the extension, and has marked the environment for the loop guard', function () use ($runChild) {
     $present = \tempnam(\sys_get_temp_dir(), 'phasync-loader-so-');
     try {
         [$exit, $output] = $runChild(
             'try { \\phasync\\ext\\ensure_loaded(); } catch (\\RuntimeException $e) { echo $e->getMessage(), "|", getenv("PHASYNC_EXT_REEXEC"); }',
-            ['-d', 'disable_functions=pcntl_exec'],
+            ['-d', 'disable_functions=pcntl_exec,proc_open'],
             ['PHASYNC_EXT_SO' => $present]
         );
     } finally {
@@ -156,7 +156,7 @@ test('without pcntl_exec() and FFI the loader says how to start PHP with the ext
     }
 
     expect($exit)->toBe(0);
-    expect($output)->toContain('neither pcntl_exec() nor FFI execv() is available');
+    expect($output)->toContain('neither pcntl_exec(), FFI execv() nor proc_open() is available');
     expect($output)->toContain('php -d extension=' . $present);
     expect($output)->toEndWith('|1');
 })->skip(\PHP_VERSION_ID < 80300, 'ensure_loaded() stops at its PHP 8.3 check on older PHP');
@@ -193,6 +193,25 @@ test('ensure_loaded() re-executes through pcntl_exec(), keeping the interpreter 
 
     expect($exit)->toBe(0);
     expect(\json_decode($output, true))->toBe([true, '77M', '1', ['one', 'two words']]);
+})->skip(\PHP_VERSION_ID < 80300, 'ensure_loaded() stops at its PHP 8.3 check on older PHP');
+
+// Regression: on the official Docker images (no pcntl, no FFI) ensure_loaded() threw
+test('without pcntl_exec() and FFI, ensure_loaded() runs the script again as a child with the extension, and ends with its exit status', function () use ($runChild, $extSo) {
+    $so = $extSo();
+    if (null === $so) {
+        $this->markTestSkipped('needs a phasync binary (PHASYNC_EXT_SO or the dev build)');
+    }
+
+    [$exit, $output] = $runChild(
+        '\\phasync\\ext\\ensure_loaded();'
+        . 'echo json_encode([extension_loaded("phasync"), ini_get("memory_limit"), array_slice($argv, 1)]); exit(3);',
+        ['-d', 'disable_functions=pcntl_exec', '-d', 'memory_limit=77M'],
+        ['PHASYNC_EXT_SO' => $so],
+        ['a b', 'c']
+    );
+
+    expect($exit)->toBe(3);
+    expect(\json_decode($output, true))->toBe([true, '77M', ['a b', 'c']]);
 })->skip(\PHP_VERSION_ID < 80300, 'ensure_loaded() stops at its PHP 8.3 check on older PHP');
 
 test('ensure_loaded() re-executes through FFI execv() when pcntl_exec() is unavailable', function () use ($runChild, $extSo) {
