@@ -504,14 +504,11 @@ final class ProcessRunner implements ProcessInterface
             $this->stopped = true;
         }
 
-        // Free the resources
-        if (!$this->status['running']) {
-            $this->process = null;
-            foreach ($this->pipes as $pipe) {
-                if (\is_resource($pipe)) {
-                    \fclose($pipe);
-                }
-            }
+        // Its standard input closes when it exits. Its output stays: what it wrote before it exited
+        // is still to be read, however soon it exited. That and the proc_open() handle (freeing it
+        // would close the pipes too) go with this object.
+        if (!$this->status['running'] && \is_resource($this->pipes[ProcessInterface::STDIN] ?? null)) {
+            \fclose($this->pipes[ProcessInterface::STDIN]);
         }
     }
 

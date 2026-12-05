@@ -693,8 +693,11 @@ Windows process -- `sigstop()` ends it instead, and `isStopped()` stays `false` 
 `sigterm()`/`sigint()`/`sighup()` cannot ask a Windows child to shut down gracefully; they
 hard-kill it too.
 
-**PRC-6. Once an exit has been observed, the sockets are closed, so output that was never read
-is lost and a later `read()` throws `IOException`.** ❌ `isRunning()` and `getExitCode()` poll
-and close the sockets as soon as the process is seen to have terminated, whether or not
-anything had read from them yet. A caller that checks `isRunning()` before draining output can
-lose it silently.
+**PRC-6. Output written before the process exited stays readable after its exit has been
+observed.** ✅ `isRunning()` and `getExitCode()` poll the process; seeing it exit closes only its
+standard input. `read()` returns what is left, then `''` at the end, however soon the process
+exited. The output sockets are closed with the `ProcessRunner`. On Windows, where the standard streams are
+loopback sockets, output the parent had not read when the child exited is gone: `read()` returns
+`''` (ProcessWindowsTest `PRC-6`). (Until 2.1.0 they were closed as soon as the exit
+was seen, so unread output was lost and `read()` threw `IOException`; CI caught it as a flaky
+failure when a child exited before its first `read()`.)

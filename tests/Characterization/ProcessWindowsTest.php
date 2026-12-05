@@ -13,7 +13,6 @@
  * maintainer" (see tests/Characterization/README.md).
  */
 
-use phasync\IOException;
 use phasync\Util\Process;
 use phasync\Util\ProcessInterface;
 use phasync\Util\ProcessRunner;
@@ -287,12 +286,14 @@ test('PRC-5: sigstop() cannot pause a process on Windows -- it ends it instead, 
 
 /* ------------------------------------------------------------------ PRC-6 */
 
-test('PRC-6: once the exit has been observed the pipes are closed, so unread output is lost and read() throws IOException', function () {
+// On POSIX the output stays readable (ProcessTest PRC-6). On Windows the standard streams are
+// loopback sockets, and what the child wrote and the parent had not read when it exited is gone:
+// the read finds the end of the stream
+test('PRC-6: on Windows output not read before the process exited is lost, and read() returns the end of the stream [SURPRISE]', function () {
     phasync::run(function () {
         $process = Process::run(\PHP_BINARY, ['-r', 'fwrite(STDOUT, "lost output\n"); fflush(STDOUT);']);
         phasync::sleep(0.3);
         expect($process->isRunning())->toBeFalse();
-        expect(fn () => $process->read())->toThrow(IOException::class);
-        expect(\is_resource($process->getStream(ProcessInterface::STDOUT)))->toBeFalse();
+        expect($process->read())->toBe('');
     });
 })->group('surprise');
