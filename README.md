@@ -41,8 +41,8 @@ uses epoll. How it gets loaded depends on where the code runs:
 
 | Where the code runs | How the extension gets loaded |
 |---|---|
-| A CLI script in your project | `vendor/bin/phasync script.php` instead of `php script.php`: it loads the binary that ships in phasync's package (PHP processes the script starts load it too). Or call `phasync\ext\ensure_loaded();` first thing in the script. |
-| PHP-FPM, Apache mod_php, or every CLI run | Install it into PHP: `pie install phasync/ext-phasync` ([PIE](https://github.com/php/pie)). It downloads a prebuilt binary and enables it in `php.ini`. PIE may first say build tools are missing: they are only needed when no prebuilt binary fits your PHP. |
+| A CLI script in your project | `vendor/bin/phasync script.php` instead of `php script.php`: it loads the binary that ships in phasync's package (PHP processes the script starts load it too). Or call `phasync\ext\ensure_loaded();` first thing in the script: it restarts the script with the extension (through `pcntl_exec()` or FFI where they exist, else as a child process). |
+| PHP-FPM, Apache mod_php, or every CLI run | Install it into PHP: `pie install phasync/ext-phasync` ([PIE](https://github.com/php/pie)). It downloads a prebuilt binary and enables it in `php.ini`. PIE may first say build tools are missing: they are only needed when no prebuilt binary fits your PHP. The 2.1.0 binaries are `.zip` files, which PIE opens only with `unzip` or ext-zip: on the official Docker images, `apt-get install -y unzip` first, or PIE builds from source instead. Without a GitHub token PIE may hit GitHub's API limit (60 requests an hour per IP address): `composer config -g github-oauth.github.com <token>`. |
 | [Swerve](https://github.com/phasync/swerve) | Nothing to do: Swerve installs the extension into the project on first start and runs on `vendor/bin/php`. |
 
 To see whether it is loaded: `php --ri phasync` (or `vendor/bin/phasync --ri phasync`) prints its
@@ -101,7 +101,7 @@ On one 56-thread server, each at its fastest worker count, a hello-world PSR-15 
 served 157,000 to 285,000 requests per second from 64 to about 28,000 connections: in the same
 range as Go's net/http (162,000 to 317,000) and Node's http module (135,000 to 246,000), and
 ahead of both at 10,000 connections. A Slim app on swerve served 2 to 3 times what an Express
-app served on Node. [Method and raw results](https://github.com/phasync/swerve/tree/main/benchmarks).
+app served on Node.
 
 ## Getting started
 

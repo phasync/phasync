@@ -29,7 +29,9 @@ if (!\function_exists('phasync\\ext\\current_fiber')) {
 
 /**
  * Ensure the phasync extension is loaded, re-executing this CLI process with
- * `-d extension=<matching .so>` if it is not.
+ * `-d extension=<matching .so>` if it is not: with pcntl_exec(), else FFI's execv(), else (as on
+ * the official Docker images, which have neither) by running the script again as a child process
+ * on the same stdio and exiting with its exit status. Call it first thing in the script.
  *
  * @param string|null $soPath Explicit path to the .so to load. When null,
  *                            the path is taken from the PHASYNC_EXT_SO environment variable, else the
@@ -88,7 +90,14 @@ function ensure_loaded(?string $soPath = null): void
         // _ffi_execv does not return on success
     }
 
-    throw new \RuntimeException('phasync\\ext\\ensure_loaded(): cannot re-exec to load the extension (neither pcntl_exec() nor FFI execv() is available). Run with "php -d extension=' . $so . ' …" instead.');
+    // Neither (the official Docker images have no pcntl and no FFI): the script runs again in a
+    // child PHP with the extension, on this process's stdio, and this one ends with its exit status
+    $proc = \function_exists('proc_open') ? @\proc_open(\array_merge([\PHP_BINARY], $extra, $args), [\STDIN, \STDOUT, \STDERR], $pipes) : false;
+    if (false !== $proc) {
+        exit(\proc_close($proc));
+    }
+
+    throw new \RuntimeException('phasync\\ext\\ensure_loaded(): cannot re-exec to load the extension (neither pcntl_exec(), FFI execv() nor proc_open() is available). Run with "php -d extension=' . $so . ' …" instead.');
 }
 
 /**
