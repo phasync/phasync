@@ -360,7 +360,7 @@ final class ProcessRunner implements ProcessInterface
     /**
      * Returns true if the process is running.
      *
-     * Once it has ended, the standard streams are closed.
+     * Once it has ended, its standard input is closed; its output stays readable with read().
      */
     public function isRunning(): bool
     {
