@@ -697,8 +697,8 @@ hard-kill it too.
 observed.** ✅ `isRunning()` and `getExitCode()` poll the process; seeing it exit closes only its
 standard input. `read()` returns what is left, then `''` at the end, however soon the process
 exited. The output sockets are closed with the `ProcessRunner`. On Windows, where the standard streams are
-loopback sockets, output the parent had not read when the child exited is gone: `read()` returns
-`''` (ProcessWindowsTest `PRC-6`). The likely cause, not verified further: Windows closes a socket
+loopback sockets, output the parent had not read when the child exited may be gone, most of the
+time on CI but not always: `read()` returns `''`, or what was written (ProcessWindowsTest `PRC-6`). The likely cause, not verified further: Windows closes a socket
 that a process leaves open as it exits with a reset rather than an orderly close, and a reset
 discards what the receiver had not read yet. Not fixable from the parent short of reading all the
 time: read while the process runs (`read()` until `''`, then
