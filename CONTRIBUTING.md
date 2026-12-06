@@ -53,6 +53,21 @@ composer test-all
 composer test
 ```
 
+### Programs in the documentation
+
+`tests/DocsTest.php` runs every ```` ```php ```` block in `README.md` and `docs/*.md` that starts
+with `<?php`: it must end with exit status 0 within 10 seconds, and print what its
+`// Outputs: text` comments say. A block without `<?php` is a fragment and is not run. A comment
+on the line just above a block changes how it runs:
+
+- `<!-- not run: the reason -->`: it is not run.
+- `<!-- serves 8080 -->`: a server; it must answer `GET /` on a free port put in place of 8080.
+- `<!-- local http -->`: its `http://` and `https://` URLs go to a local server, so no test needs
+  the network.
+- `<!-- runs until stopped -->`: it must still run after 2 seconds, with nothing on stderr.
+
+A fenced block below an `<!-- output -->` comment, after a program, is what the program prints.
+
 ## ChatGPT assistance!
 
 By pasting the [`CHATBOT.txt`](./CHATBOT.txt) file into ChatGPT or your preferred chatbot, you can get assistance and ask questions about how to integrate `phasync` with your projects.

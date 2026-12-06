@@ -107,6 +107,7 @@ app served on Node.
 
 phasync runs under PHP-FPM, Apache's mod_php, the CLI, and long-running servers.
 
+<!-- local http -->
 ```php
 <?php
 require __DIR__ . '/vendor/autoload.php';
