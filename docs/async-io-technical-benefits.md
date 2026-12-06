@@ -39,6 +39,7 @@ By using `phasync` for asynchronous I/O, the application can continue executing 
 
 **Example: Performing Multiple I/O Operations Concurrently**
 
+<!-- local http -->
 ```php
 <?php
 

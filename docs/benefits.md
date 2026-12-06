@@ -22,6 +22,7 @@ With `phasync`, you can begin processing the API responses immediately after the
 
 **Example:**
 
+<!-- local http -->
 ```php
 <?php
 

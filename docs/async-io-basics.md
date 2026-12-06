@@ -42,23 +42,14 @@ This function blocks the coroutine until the specified stream becomes writable. 
 <?php
 
 phasync::run(function () {
-    $fp = fopen('php://temp', 'w+');
+    [$client, $server] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+    stream_set_blocking($client, false);
 
-    phasync::go(function () use ($fp) {
-        $writableStream = phasync::writable($fp);
-        fwrite($writableStream, 'test data');
-        fflush($writableStream);
+    phasync::go(function () use ($server) {
+        echo fread(phasync::readable($server), 1024); // Outputs: test data
     });
 
-    $data = phasync::go(function () use ($fp) {
-        rewind($fp);
-        return fread($fp, 1024);
-    });
-
-    $result = phasync::await($data);
-    echo $result; // Outputs: test data
-
-    fclose($fp);
+    fwrite(phasync::writable($client), 'test data'); // waits until the socket takes more
 });
 ```
 
@@ -96,7 +87,7 @@ phasync::run(function () {
         fwrite($client, 'test data');
     });
 
-    echo fread(phasync::readable($server), 1024); // Outputs: test data, after 0.1 s
+    echo fread(phasync::readable($server), 1024); // Outputs after 0.1 s: test data
 });
 ```
 

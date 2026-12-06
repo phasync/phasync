@@ -56,6 +56,7 @@ composer require phasync/phasync  # Install phasync
 
 Start by creating the `server.php` file:
 
+<!-- not run: the start of server.php, which runs whole under "The final script" -->
 ```php
 <?php
 require('vendor/autoload.php');
@@ -224,6 +225,7 @@ This snippet ensures that after the server binds to a privileged port, it operat
 
 Testing the below script shows that the server is able to handle around 10k requests per second on a single CPU core (on a Linode 8GB server). To reach this performance you must disable logging the headers to the console.
 
+<!-- serves 8080 -->
 ```php
 <?php
 require('vendor/autoload.php');

@@ -36,7 +36,7 @@ use phasync\Util\RateLimiter;
 phasync::run(function() {
     $rateLimiter = new RateLimiter(10); // 10 events per second
     phasync::go(function() use ($rateLimiter) {
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 20; $i++) {
             $rateLimiter->wait();
             echo "This happens 10 times per second\n";
         }

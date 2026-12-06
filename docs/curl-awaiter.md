@@ -23,6 +23,7 @@ To run asynchronous cURL requests using `CurlAwaiter`, you need to use the `Curl
 
 ### Example
 
+<!-- local http -->
 ```php
 <?php
 
@@ -79,6 +80,7 @@ A failed transfer does not throw, and `CurlAwaiter::await` returns an empty stri
 
 You can handle multiple concurrent cURL requests by creating multiple coroutines and awaiting their results.
 
+<!-- local http -->
 ```php
 <?php
 
@@ -113,6 +115,7 @@ phasync::run(function () {
 
 To measure the performance of sequential versus concurrent execution, you can use the following approach:
 
+<!-- local http -->
 ```php
 <?php
 
