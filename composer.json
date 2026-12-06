@@ -1,6 +1,13 @@
 {
     "name": "phasync/phasync",
-    "description": "phasync asyncio library for PHP, providing seamless and efficient coroutines via PHP fibers",
+    "description": "Coroutines for PHP on its own Fibers: go(), await(), channels, timeouts and cancellation, with no promises. Runs under PHP-FPM, the CLI or Swerve.",
+    "keywords": ["async", "coroutines", "fibers", "concurrency", "event-loop", "non-blocking", "channels"],
+    "homepage": "https://phasync.github.io/phasync/",
+    "support": {
+        "issues": "https://github.com/phasync/phasync/issues",
+        "source": "https://github.com/phasync/phasync",
+        "docs": "https://phasync.github.io/phasync/"
+    },
     "license": "MIT",
     "type": "library",
     "prefer-stable": true,
