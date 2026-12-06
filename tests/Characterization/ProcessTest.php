@@ -145,7 +145,12 @@ test('PRC-2: arguments are passed as they are, without a shell', function () {
 test('PRC-2: cwd and env are applied to the child', function () {
     phasync::run(function () {
         $process = Process::run('sh', ['-c', 'echo $PHASYNC_VALUE; pwd'], '/tmp', ['PHASYNC_VALUE' => 'bar', 'PATH' => \getenv('PATH')]);
-        expect($process->read())->toBe("bar\n/tmp\n");
+        // two writes: one read() may return the first alone (it returns what is there), so read to the end
+        $output = '';
+        while (!\in_array($chunk = $process->read(), ['', false], true)) {
+            $output .= $chunk;
+        }
+        expect($output)->toBe("bar\n/tmp\n");
     });
 });
 

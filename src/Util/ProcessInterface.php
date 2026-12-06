@@ -82,7 +82,8 @@ interface ProcessInterface
     /**
      * Waits until the stream has something to read, and returns what is there.
      *
-     * Returns an empty string at the end of the stream. The stream is closed once the process has ended and was noticed to have: a read then throws an IOException.
+     * What the process wrote in several writes may come in several reads: to get all of it, read until the empty string,
+     * which is the end of the stream. What the process wrote before it ended stays readable after it ended.
      *
      * @param int $fd `ProcessInterface::STDOUT` or `STDERR`
      *
