@@ -73,6 +73,21 @@ function docStart(array $command, string $cwd): array
     return [$process, $pipes];
 }
 
+/**
+ * proc_get_status(), with the exit code kept: before PHP 8.3 only the first call that sees the
+ * process ended has it, later ones say -1.
+ */
+function docStatus($process): array
+{
+    static $exits = [];
+    $status       = \proc_get_status($process);
+    if (!$status['running']) {
+        $status['exitcode'] = $exits[(int) $process] ??= $status['exitcode'];
+    }
+
+    return $status;
+}
+
 /** Stop it (if it runs) and return [exit status, stdout, stderr]. */
 function docStop($process, array $pipes, bool $kill): array
 {
@@ -81,7 +96,7 @@ function docStop($process, array $pipes, bool $kill): array
     }
     $out = $err = '';
     do {
-        $status = \proc_get_status($process);
+        $status = docStatus($process);
         $out .= \stream_get_contents($pipes[1]);
         $err .= \stream_get_contents($pipes[2]);
         $status['running'] && \usleep(10000);
@@ -145,21 +160,21 @@ it('runs the program in the documentation', function (string $code, array $marke
         [$process, $pipes] = docStart([...$php, 'program.php'], $dir);
         $deadline          = \microtime(true) + 10;
         if ($serves) {
-            while (null === ($answer = docGet($port)) && \microtime(true) < $deadline && \proc_get_status($process)['running']) {
+            while (null === ($answer = docGet($port)) && \microtime(true) < $deadline && docStatus($process)['running']) {
                 \usleep(50000);
             }
             [, $out, $err] = docStop($process, $pipes, true);
             expect($answer)->toStartWith('HTTP/1.', "no answer to GET /\n$out\n$err");
         } elseif (\in_array('runs until stopped', $markers, true)) {
             \usleep(2000000);
-            $running             = \proc_get_status($process)['running'];
+            $running             = docStatus($process)['running'];
             [, $out, $err]       = docStop($process, $pipes, true);
             expect($running)->toBeTrue("it ended\n$out\n$err")->and($err)->toBe('');
         } else {
-            while (\proc_get_status($process)['running'] && \microtime(true) < $deadline) {
+            while (docStatus($process)['running'] && \microtime(true) < $deadline) {
                 \usleep(10000);
             }
-            $late                  = \proc_get_status($process)['running'];
+            $late                  = docStatus($process)['running'];
             [$status, $out, $err]  = docStop($process, $pipes, $late);
             expect($late)->toBeFalse("still running after 10 s\n$out\n$err")
                 ->and($status)->toBe(0, "exit status $status\n$out\n$err");
