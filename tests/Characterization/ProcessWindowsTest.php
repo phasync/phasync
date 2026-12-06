@@ -289,11 +289,16 @@ test('PRC-5: sigstop() cannot pause a process on Windows -- it ends it instead, 
 // On POSIX the output stays readable (ProcessTest PRC-6). On Windows the standard streams are
 // loopback sockets, and what the child wrote and the parent had not read when it exited is gone:
 // the read finds the end of the stream
-test('PRC-6: on Windows output not read before the process exited is lost, and read() returns the end of the stream [SURPRISE]', function () {
+test('PRC-6: on Windows output not read before the process exited may be lost, and read() returns the end of the stream [SURPRISE]', function () {
     phasync::run(function () {
         $process = Process::run(\PHP_BINARY, ['-r', 'fwrite(STDOUT, "lost output\n"); fflush(STDOUT);']);
         wait_for_exit($process); // polls: a fixed sleep was too short on a loaded CI runner
         expect($process->isRunning())->toBeFalse();
-        expect($process->read())->toBe('');
+        // lost most of the time, not always (CI): whether the reset beats the data is a race
+        $output = '';
+        while ('' !== ($chunk = $process->read())) {
+            $output .= $chunk;
+        }
+        expect($output)->toBeIn(['', "lost output\n"]);
     });
 })->group('surprise');

@@ -83,7 +83,8 @@ interface ProcessInterface
      * Waits until the stream has something to read, and returns what is there.
      *
      * What the process wrote in several writes may come in several reads: to get all of it, read until the empty string,
-     * which is the end of the stream. What the process wrote before it ended stays readable after it ended.
+     * which is the end of the stream. What the process wrote before it ended stays readable after it ended, except on
+     * Windows, where output not read before the process exited may be lost: read while it runs.
      *
      * @param int $fd `ProcessInterface::STDOUT` or `STDERR`
      *
